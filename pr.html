@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Найди головной убор</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <h1>🎩 Поиск головных уборов 🧢</h1>
+    <div id="message">Нажми "Старт" для начала игры</div>
+    <div class="buttons">
+        <button onclick="startGame()">Старт</button>
+        <button onclick="restartGame()">Заново</button>
+    </div>
+    
+    <div id="scene">
+        <!-- Головные уборы будут добавлены здесь через JavaScript -->
+    </div>
+    
+    <div id="progress">Найдено: <span id="found">0</span> из <span id="total">5</span></div>
+
+    <script>
+        const hats = [
+            {id:"ushanka", name:"Ушанка", width:120, height:100},
+            {id:"beret", name:"Берет", width:110, height:80},
+            {id:"kokoshnik", name:"Кокошник", width:130, height:110},
+            {id:"winter", name:"Зимняя шапка", width:100, height:120},
+            {id:"hat", name:"Шляпа", width:110, height:90},
+        ];
+
+        const images = [
+            "images/ushanka.png",        // Ушанка (Image 0)
+            "images/beret.png",          // Берет (Image 2)
+            "images/kokoshnik.png",      // Кокошник (Image 3)
+            "images/winter_hat.png",     // Зимняя шапка (Image 4)
+            "images/hat.png",            // Шляпа (новая)
+        ];
+
+        let currentHat = 0;
+        let gameActive = false;
+        let foundCount = 0;
+
+        function startGame() {
+            if (gameActive) return;
+            gameActive = true;
+            currentHat = 0;
+            foundCount = 0;
+            updateProgress();
+            document.getElementById("message").textContent = "Найди: " + hats[currentHat].name;
+            document.getElementById("message").style.background = "yellow";
+            placeHats();
+        }
+
+        function restartGame() {
+            gameActive = false;
+            document.getElementById("scene").innerHTML = "";
+            document.getElementById("message").textContent = "Нажми \"Старт\" для начала игры";
+            document.getElementById("message").style.background = "yellow";
+            foundCount = 0;
+            currentHat = 0;
+            updateProgress();
+        }
+
+        function updateProgress() {
+            document.getElementById("found").textContent = foundCount;
+            document.getElementById("total").textContent = hats.length;
+        }
+
+        function placeHats() {
+            const scene = document.getElementById("scene");
+            scene.innerHTML = "";
+            
+            hats.forEach((hat, index) => {
+                const img = document.createElement("img");
+                img.id = hat.id;
+                img.className = "hat";
+                img.src = images[index];
+                img.alt = hat.name;
+                img.width = hat.width;
+                img.height = hat.height;
+                
+                // Размещаем головные уборы в случайных позициях
+                const maxX = scene.clientWidth - hat.width - 40;
+                const maxY = scene.clientHeight - hat.height - 40;
+                const randomX = Math.floor(Math.random() * maxX) + 20;
+                const randomY = Math.floor(Math.random() * maxY) + 20;
+                
+                img.style.left = randomX + "px";
+                img.style.top = randomY + "px";
+                
+                // Добавляем случайный поворот для реалистичности
+                const rotation = Math.floor(Math.random() * 20) - 10;
+                img.style.transform = `rotate(${rotation}deg)`;
+                
+                img.onclick = function() {
+                    if (!gameActive) return;
+                    
+                    if (this.id === hats[currentHat].id) {
+                        // Правильный выбор
+                        this.style.opacity = "0";
+                        this.style.pointerEvents = "none";
+                        foundCount++;
+                        updateProgress();
+                        
+                        // Эффект найденного предмета
+                        this.style.transition = "all 0.5s";
+                        this.style.transform = "scale(1.2) rotate(0deg)";
+                        
+                        setTimeout(() => {
+                            currentHat++;
+                            if (currentHat < hats.length) {
+                                document.getElementById("message").textContent = "Найди: " + hats[currentHat].name;
+                                document.getElementById("message").style.background = "lightgreen";
+                                setTimeout(() => {
+                                    document.getElementById("message").style.background = "yellow";
+                                }, 300);
+                            } else {
+                                document.getElementById("message").textContent = "🎉 Победа! Все головные уборы найдены!";
+                                document.getElementById("message").style.background = "gold";
+                                gameActive = false;
+                                createConfetti();
+                            }
+                        }, 500);
+                    } else {
+                        // Неправильный выбор
+                        document.getElementById("message").textContent = "Не то! Попробуй еще раз...";
+                        document.getElementById("message").style.background = "#ffcccc";
+                        setTimeout(() => {
+                            document.getElementById("message").textContent = "Найди: " + hats[currentHat].name;
+                            document.getElementById("message").style.background = "yellow";
+                        }, 1000);
+                    }
+                };
+                
+                scene.appendChild(img);
+            });
+        }
+
+        function createConfetti() {
+            // Простой эффект конфетти при победе
+            for(let i = 0; i < 50; i++) {
+                setTimeout(() => {
+                    const confetti = document.createElement("div");
+                    confetti.className = "confetti";
+                    confetti.style.left = Math.random() * 900 + "px";
+                    confetti.style.backgroundColor = `hsl(${Math.random() * 360}, 100%, 50%)`;
+                    document.getElementById("scene").appendChild(confetti);
+                    
+                    setTimeout(() => confetti.remove(), 2000);
+                }, i * 30);
+            }
+        }
+    </script>
+</body>
+</html>
